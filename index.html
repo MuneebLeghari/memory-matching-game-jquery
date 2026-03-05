@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Memory Matching Game</title>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+<style>
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background: linear-gradient(135deg,#667eea,#764ba2,#ff758c,#ff7eb3);
+    background-size:300% 300%;
+    animation:gradientMove 10s ease infinite;
+    color:white;
+}
+
+@keyframes gradientMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.container{
+    text-align:center;
+    padding:30px;
+    border-radius:20px;
+
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(12px);
+
+    box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+
+h1{
+    margin-bottom:10px;
+    font-size:36px;
+}
+
+.stats{
+    display:flex;
+    justify-content:center;
+    gap:25px;
+    font-size:18px;
+    margin-bottom:15px;
+}
+
+button{
+    padding:10px 25px;
+    border:none;
+    border-radius:25px;
+
+    background:linear-gradient(45deg,#ffcc00,#ff8800);
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.1);
+}
+
+.game{
+    display:grid;
+    grid-template-columns:repeat(4,100px);
+    gap:15px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.card{
+    width:100px;
+    height:100px;
+    perspective:1000px;
+}
+
+.inner{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform 0.6s;
+}
+
+.card.flip .inner{
+    transform:rotateY(180deg);
+}
+
+.front,.back{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:12px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:40px;
+
+    backface-visibility:hidden;
+}
+
+.front{
+    background:linear-gradient(145deg,#ffffff,#e6e6e6);
+    color:black;
+    transform:rotateY(180deg);
+}
+
+.back{
+    background:linear-gradient(145deg,#2c3e50,#34495e);
+}
+
+.card:hover{
+    transform:scale(1.05);
+    transition:0.3s;
+}
+
+.win{
+    margin-top:20px;
+    font-size:24px;
+    color:#ffe600;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Memory Matching Game</h1>
+
+<div class="stats">
+<div>Moves: <span id="moves">0</span></div>
+<div>Time: <span id="time">0</span>s</div>
+</div>
+
+<button id="restart">Restart</button>
+
+<div class="game"></div>
+
+<div class="win"></div>
+
+</div>
+
+<script>
+
+let icons = ["🍎","🍎","🚗","🚗","🐶","🐶","⚽","⚽",
+             "🎮","🎮","🎧","🎧","📱","📱","🍕","🍕"];
+
+let first=null;
+let second=null;
+let lock=false;
+let moves=0;
+let timer=0;
+let interval;
+
+function shuffle(array){
+    return array.sort(()=>0.5-Math.random());
+}
+
+function startGame(){
+
+$(".game").html("");
+$(".win").text("");
+
+icons = shuffle(icons);
+
+moves=0;
+timer=0;
+
+$("#moves").text(moves);
+$("#time").text(timer);
+
+clearInterval(interval);
+
+interval=setInterval(function(){
+    timer++;
+    $("#time").text(timer);
+},1000);
+
+for(let i=0;i<icons.length;i++){
+
+let card=`
+<div class="card" data-icon="${icons[i]}">
+<div class="inner">
+<div class="front">${icons[i]}</div>
+<div class="back">?</div>
+</div>
+</div>
+`;
+
+$(".game").append(card);
+
+}
+
+}
+
+$(document).on("click",".card",function(){
+
+if(lock) return;
+if($(this).hasClass("flip")) return;
+
+$(this).addClass("flip");
+
+if(first==null){
+
+first=$(this);
+
+}else{
+
+second=$(this);
+moves++;
+$("#moves").text(moves);
+
+lock=true;
+
+if(first.data("icon")==second.data("icon")){
+
+first=null;
+second=null;
+lock=false;
+
+if($(".flip").length==16){
+clearInterval(interval);
+$(".win").text("🎉 You Won!");
+}
+
+}else{
+
+setTimeout(function(){
+
+first.removeClass("flip");
+second.removeClass("flip");
+
+first=null;
+second=null;
+
+lock=false;
+
+},800);
+    }
+}});
+
+$("#restart").click(function(){
+startGame();});
+
+startGame();
+
+</script>
+
+</body>
+</html>
